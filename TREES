@@ -1,0 +1,128 @@
+#include<stdio.h>
+#include<stdlib.h>
+#include<string.h>
+
+struct file {
+    char name[50];
+    int size;
+    struct file *left;
+    struct file *right;
+};
+
+typedef struct file tree;
+
+// Insert
+tree* insert(tree* root, char name[], int size)
+{
+    tree* newnode = (tree*)malloc(sizeof(tree));
+    strcpy(newnode->name, name);
+    newnode->size = size;
+    newnode->left = NULL;
+    newnode->right = NULL;
+
+    if (root == NULL)
+        return newnode;
+
+    if (strcmp(name, root->name) < 0)
+        root->left = insert(root->left, name, size);
+    else
+        root->right = insert(root->right, name, size);
+
+    return root;
+}
+
+void display(tree* root)
+{
+    if (root != NULL)   
+    {
+        display(root->left);
+        printf("File: %s, Size: %d\n", root->name, root->size); 
+        display(root->right);
+    }
+}
+tree* findMin(tree* root)
+{
+    while (root->left != NULL)
+        root = root->left;
+    return root;
+}
+tree* deletefile(tree* root, char name[])
+{
+    if (root == NULL)
+        return NULL;
+
+    if (strcmp(name, root->name) < 0)
+        root->left = deletefile(root->left, name);
+
+    else if (strcmp(name, root->name) > 0)  
+        root->right = deletefile(root->right, name);
+
+    else
+    {
+        if (root->left == NULL && root->right == NULL)
+        {
+            free(root);
+            return NULL;
+        }
+        else if (root->left == NULL)
+        {
+            tree* temp = root->right;
+            free(root);
+            return temp;
+        }
+        else if (root->right == NULL)
+        {
+            tree* temp = root->left;
+            free(root);
+            return temp;
+        }
+        else
+        {
+            tree* temp = findMin(root->right);
+            strcpy(root->name, temp->name);
+            root->size = temp->size;
+            root->right = deletefile(root->right, temp->name);
+        }
+    }
+    return root;
+}
+
+int main()
+{
+    tree* root = NULL;
+    int size, choice;
+    char name[50];
+
+    while (1)
+    {
+        printf("\n1->Insert\n2->Display\n3->Delete\n4->Exit\n");
+        printf("Enter choice: ");
+        scanf("%d", &choice);   
+
+        switch (choice)
+        {
+            case 1:
+                printf("Enter file name and size: ");
+                scanf("%s %d", name, &size);  
+                root = insert(root, name, size);
+                break;
+
+            case 2:
+                display(root);   
+                break;
+
+            case 3:
+                printf("Enter file name to delete: ");
+                scanf("%s", name);
+                root = deletefile(root, name);
+                break;
+
+            case 4:
+                exit(0);
+
+            default:
+                printf("Invalid choice\n");
+        }
+    }
+    return 0;
+}
